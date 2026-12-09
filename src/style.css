@@ -1,0 +1,39 @@
+@import 'tailwindcss';
+
+@theme {
+    --color-tn-bg: #000000;
+    --color-tn-card: #141414;
+    --color-tn-subtle: #0d0d0d;
+    --color-tn-border: #262626;
+    --color-tn-lime: #68d410;
+    --color-tn-text: #f5f3ef;
+    --color-tn-muted: #a3a09a;
+}
+
+@font-face {
+    font-family: 'OpenMono';
+    src: url('@/OpenMono-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-stretch: 100%;
+    font-style: normal;
+    font-display: swap;
+}
+
+@layer base {
+    html,
+    body,
+    #app {
+        @apply h-full w-full bg-tn-bg text-tn-text antialiased;
+        /* font-family:
+            system-ui,
+            -apple-system,
+            sans-serif; */
+        font-family: 'OpenMono', ui-monospace, monospace;
+        font-feature-settings:
+            'calt' 0,
+            'cv01' 1;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: geometricPrecision;
+        padding-right: 7px;
+    }
+}
