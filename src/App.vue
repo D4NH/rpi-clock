@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, markRaw, onMounted, onUnmounted } from 'vue';
+import { ref, computed, markRaw, onUnmounted } from 'vue';
 import type { Component, ComputedRef, Ref } from 'vue';
 import { usePiStats } from '@/composables/usePiStats';
 import { useClock } from '@/composables/useClock';
@@ -13,13 +13,14 @@ interface DashboardSlide {
     component: Component;
 }
 
-const SLIDE_INTERVAL_MS = 30000;
+const REVERT_TO_CLOCK_MS = 10000;
 
 const { weekday, dateDetail, currentHour } = useClock();
 const { weather, isLoading, hasError } = useWeather(-7.7956, 110.3695);
 const { stats, isOnline } = usePiStats('/pi-stats.json');
 
 const currentIndex: Ref<number> = ref(0);
+let revertTimeoutId: number | undefined;
 
 const isNightMode: ComputedRef<boolean> = computed(() => {
     const hour = currentHour.value;
@@ -89,26 +90,40 @@ const currentSlide: ComputedRef<DashboardSlide> = computed(() => {
     return slides[currentIndex.value] ?? slides[0]!;
 });
 
-let timerId: number | undefined;
-
-function advanceSlide(): void {
-    currentIndex.value = (currentIndex.value + 1) % slides.length;
+function clearRevertTimer(): void {
+    if (revertTimeoutId !== undefined) {
+        window.clearTimeout(revertTimeoutId);
+        revertTimeoutId = undefined;
+    }
 }
 
-onMounted(() => {
-    timerId = window.setInterval(advanceSlide, SLIDE_INTERVAL_MS);
-});
+function scheduleRevertToClock(): void {
+    clearRevertTimer();
+    revertTimeoutId = window.setTimeout(() => {
+        currentIndex.value = 0;
+        revertTimeoutId = undefined;
+    }, REVERT_TO_CLOCK_MS);
+}
+
+function handleViewToggle(): void {
+    const nextIndex = (currentIndex.value + 1) % slides.length;
+    currentIndex.value = nextIndex;
+
+    if (nextIndex === 0) {
+        clearRevertTimer();
+    } else {
+        scheduleRevertToClock();
+    }
+}
 
 onUnmounted(() => {
-    if (timerId !== undefined) {
-        window.clearInterval(timerId);
-    }
+    clearRevertTimer();
 });
 </script>
 
 <template>
     <main
-        class="flex h-80 w-120 flex-col justify-between bg-tn-bg p-3 transition-colors duration-300"
+        class="flex h-80 w-120 flex-col justify-between bg-tn-bg p-3"
         :class="primaryTextClass">
         <header class="flex items-center justify-between text-xs font-medium text-neutral-400">
             <div class="flex items-center gap-1.5">
@@ -129,9 +144,13 @@ onUnmounted(() => {
             </time>
         </header>
 
-        <Transition
-            name="fade"
-            mode="out-in">
+        <div
+            role="button"
+            tabindex="0"
+            class="flex flex-1 cursor-pointer flex-col justify-center focus:outline-none"
+            @click="handleViewToggle"
+            @keydown.enter.prevent="handleViewToggle"
+            @keydown.space.prevent="handleViewToggle">
             <component
                 :is="currentSlide.component"
                 :key="currentSlide.id"
@@ -142,7 +161,7 @@ onUnmounted(() => {
                 :time-color-class="timeColorClass"
                 :primary-text-class="primaryTextClass"
                 :secondary-text-class="secondaryTextClass" />
-        </Transition>
+        </div>
 
         <footer class="grid grid-cols-3 gap-2 text-center">
             <div
@@ -180,14 +199,3 @@ onUnmounted(() => {
         </footer>
     </main>
 </template>
-
-<style scoped>
-.fade-enter-active,
-.fade-leave-active {
-    transition: opacity 0.15s ease;
-}
-.fade-enter-from,
-.fade-leave-to {
-    opacity: 0;
-}
-</style>

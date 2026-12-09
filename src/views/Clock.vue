@@ -38,11 +38,11 @@ const currentWeatherVisual: ComputedRef<ReturnType<typeof resolveWeatherVisual> 
 
 <template>
     <section class="my-1 flex flex-1 flex-col items-center justify-center">
-        <div class="space-y-3">
-            <div class="flex items-baseline font-bold tracking-tight tabular-nums">
+        <div class="space-y-2">
+            <div class="flex items-baseline tracking-tight tabular-nums">
                 <span
                     id="time"
-                    class="text-8xl leading-none"
+                    class="text-8xl font-bold leading-none"
                     :class="timeColorClass">
                     {{ formattedTime }}
                 </span>
@@ -54,7 +54,7 @@ const currentWeatherVisual: ComputedRef<ReturnType<typeof resolveWeatherVisual> 
                 <div class="flex min-w-0 items-center gap-2.5">
                     <component
                         :is="currentWeatherVisual.icon"
-                        class="h-9 w-9 shrink-0"
+                        class="h-9 w-9 shrink-0 -mt-2"
                         :class="[
                             currentWeatherVisual.colorClass,
                             isNightMode ? 'opacity-70' : 'opacity-100',

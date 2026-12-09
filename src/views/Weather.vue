@@ -41,15 +41,14 @@ function getForecastVisual(weatherCode: number) {
             v-if="weather && currentWeatherVisual"
             class="flex items-center justify-between px-3 py-2">
             <div class="flex min-w-0 items-center gap-2.5">
-                <div class="min-w-0">
-                    <div class="flex items-baseline gap-2">
+                <div class="space-y-2">
+                    <div class="flex items-baseline justify-center gap-2">
                         <span
-                            class="text-8xl leading-none font-bold tabular-nums"
+                            class="text-7xl font-bold leading-none tabular-nums"
                             :class="primaryTextClass">
                             {{ weather.temperature }}°C
                         </span>
                     </div>
-
                     <div class="flex items-center gap-2">
                         <component
                             :is="currentWeatherVisual.icon"
